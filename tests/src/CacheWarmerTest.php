@@ -62,6 +62,25 @@ class CacheWarmerTest extends TestCase
         $this->assertCount(1, $failures);
     }
 
+    public function testReportsEveryWarmableThatFailed(): void
+    {
+        $first = new RuntimeException('first');
+        $second = new RuntimeException('second');
+        $failingFirst = $this->createWarmable(function () use ($first) {
+            throw $first;
+        });
+        $failingSecond = $this->createWarmable(function () use ($second) {
+            throw $second;
+        });
+
+        $failures = $this->warmer->warmup([$failingFirst, $failingSecond]);
+
+        $this->assertSame([
+            ['warmable' => $failingFirst, 'exception' => $first],
+            ['warmable' => $failingSecond, 'exception' => $second],
+        ], $failures);
+    }
+
     public function testReportsWhichWarmableFailedAndWhy(): void
     {
         $exception = new RuntimeException('boom');

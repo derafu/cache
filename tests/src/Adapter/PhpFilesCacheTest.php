@@ -16,6 +16,7 @@ use Derafu\Cache\Adapter\PhpFilesCache;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\Filesystem\Filesystem;
 
 #[CoversClass(PhpFilesCache::class)]
 class PhpFilesCacheTest extends TestCase
@@ -32,7 +33,7 @@ class PhpFilesCacheTest extends TestCase
 
     protected function tearDown(): void
     {
-        $this->pool->clear();
+        (new Filesystem())->remove($this->directory);
     }
 
     public function testIsAPsr6CacheItemPool(): void

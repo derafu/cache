@@ -17,6 +17,7 @@ use Derafu\Cache\CacheDirectory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
 
 #[CoversClass(CacheDirectory::class)]
 #[UsesClass(PhpFilesCache::class)]
@@ -31,7 +32,7 @@ class CacheDirectoryTest extends TestCase
 
     protected function tearDown(): void
     {
-        (new CacheDirectory($this->path))->clear();
+        (new Filesystem())->remove($this->path);
     }
 
     public function testStatsOnANonexistentDirectoryIsAllZeroes(): void

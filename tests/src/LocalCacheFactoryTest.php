@@ -27,6 +27,7 @@ use Symfony\Component\Cache\Adapter\ApcuAdapter;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\ChainAdapter;
 use Symfony\Component\Cache\Adapter\NullAdapter;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 use Throwable;
@@ -41,6 +42,11 @@ class LocalCacheFactoryTest extends TestCase
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/derafu_cache_factory_test_' . uniqid();
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove($this->directory);
     }
 
     public function testNoneBackendNeedsNoDirectoryAndNeverCaches(): void

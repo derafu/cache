@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Filesystem;
 
 #[CoversClass(LocalCacheStatsCommand::class)]
 #[UsesClass(CacheDirectory::class)]
@@ -36,7 +37,7 @@ class LocalCacheStatsCommandTest extends TestCase
 
     protected function tearDown(): void
     {
-        (new CacheDirectory($this->directory))->clear();
+        (new Filesystem())->remove($this->directory);
     }
 
     public function testShowsFileCountAndSizeForARealCacheDirectory(): void
@@ -53,6 +54,25 @@ class LocalCacheStatsCommandTest extends TestCase
         $this->assertMatchesRegularExpression('/\b1\b/', $tester->getDisplay());
     }
 
+    public function testShowsTheHeadersAndTheDatesOfTheEntries(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/old', 'x');
+        file_put_contents($this->directory . '/new', 'x');
+        touch($this->directory . '/old', 1700000000);
+        touch($this->directory . '/new', 1800000000);
+
+        $tester = new CommandTester(new LocalCacheStatsCommand());
+        $tester->execute(['path' => $this->directory]);
+
+        $display = $tester->getDisplay();
+        foreach (['Files', 'Total size', 'Oldest entry', 'Newest entry'] as $header) {
+            $this->assertStringContainsString($header, $display);
+        }
+        $this->assertStringContainsString(date('Y-m-d H:i:s', 1700000000), $display);
+        $this->assertStringContainsString(date('Y-m-d H:i:s', 1800000000), $display);
+    }
+
     /** @return array<string, array{int, string}> */
     public static function fileSizes(): array
     {
@@ -62,6 +82,7 @@ class LocalCacheStatsCommandTest extends TestCase
             'fractional kilobytes' => [1536, '1.50 KB'],
             'one megabyte' => [1048576, '1.00 MB'],
             'fractional megabytes' => [1572864, '1.50 MB'],
+            'ten megabytes' => [10485760, '10.00 MB'],
         ];
     }
 
@@ -84,5 +105,21 @@ class LocalCacheStatsCommandTest extends TestCase
 
         $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
         $this->assertStringContainsString('0.00 B', $tester->getDisplay());
+        $this->assertSame(2, substr_count($tester->getDisplay(), '—'));
+    }
+
+    public function testFormatsTerabytes(): void
+    {
+        mkdir($this->directory);
+        // A sparse file: its size is one terabyte without using the disk.
+        $handle = fopen($this->directory . '/entry', 'w');
+        $this->assertIsResource($handle);
+        $this->assertTrue(ftruncate($handle, 1024 ** 4));
+        fclose($handle);
+
+        $tester = new CommandTester(new LocalCacheStatsCommand());
+        $tester->execute(['path' => $this->directory]);
+
+        $this->assertStringContainsString('1.00 TB', $tester->getDisplay());
     }
 }

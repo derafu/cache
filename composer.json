@@ -29,19 +29,20 @@
         "derafu/translation": "dev-main",
         "psr/cache": "^3.0",
         "psr/simple-cache": "^3.0",
-        "symfony/cache": "^8.1",
-        "symfony/filesystem": "^8.1"
+        "symfony/cache": "^8.2",
+        "symfony/filesystem": "^8.2"
     },
     "require-dev": {
         "ext-apcu": "*",
         "ext-xdebug": "*",
         "friendsofphp/php-cs-fixer": "^3.95",
-        "phpstan/phpstan": "^2.3",
-        "phpunit/phpunit": "^13.4",
-        "symfony/console": "^8.1",
-        "nikic/php-parser": "^5.9",
-        "symfony/dependency-injection": "^8.1",
-        "symfony/config": "^8.1"
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^13.5",
+        "symfony/console": "^8.2",
+        "nikic/php-parser": "^5.10",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/config": "^8.2",
+        "infection/infection": "^0.35.16"
     },
     "suggest": {
         "ext-apcu": "To use LocalCacheBackend::Apcu — entirely optional, everything else works without it.",
@@ -54,9 +55,15 @@
         "phpcs-fix": "vendor/bin/php-cs-fixer fix -v --config=php-cs-fixer.php",
         "phpcs": "vendor/bin/php-cs-fixer fix -v --dry-run --diff --config=php-cs-fixer.php",
         "phpstan": "vendor/bin/phpstan analyse --configuration=phpstan.neon --memory-limit=1G",
-        "phpstan-export": "vendor/bin/phpstan analyse --configuration=phpstan.neon --level 9 --generate-baseline",
+        "phpstan-export": "vendor/bin/phpstan analyse --configuration=phpstan.neon --level 10 --generate-baseline",
+        "infection": "INFECTION_ALLOW_XDEBUG=1 XDEBUG_MODE=coverage vendor/bin/infection --threads=max --no-progress --with-uncovered",
         "build": "npm run build"
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "infection/extension-installer": true
+        }
+    }
 }

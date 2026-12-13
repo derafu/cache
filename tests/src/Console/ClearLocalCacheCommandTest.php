@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Filesystem;
 
 #[CoversClass(ClearLocalCacheCommand::class)]
 #[UsesClass(CacheDirectory::class)]
@@ -31,6 +32,11 @@ class ClearLocalCacheCommandTest extends TestCase
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/derafu_cache_command_test_' . uniqid();
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove($this->directory);
     }
 
     public function testDeletesTheDirectoryAndReportsHowManyFilesWereRemoved(): void

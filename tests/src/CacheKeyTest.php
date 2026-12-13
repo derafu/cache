@@ -47,6 +47,11 @@ class CacheKeyTest extends TestCase
         $this->assertStringNotContainsString('\\', $key);
     }
 
+    public function testReplacesEveryCharacterThatPsr6Forbids(): void
+    {
+        $this->assertSame('example.a.b.c.d.e.f.g.h.i', $this->cacheKey->build('example', 'a{b}c(d)e/f\\g@h:i'));
+    }
+
     public function testDifferentClassNamesNeverCollideAfterSanitizing(): void
     {
         // A naive "drop forbidden characters" sanitizer would collide
@@ -92,6 +97,25 @@ class CacheKeyTest extends TestCase
 
         $this->assertLessThanOrEqual(20 + strlen('example.') + 32, strlen($key));
         $this->assertStringStartsWith('example.', $key);
+    }
+
+    public function testAKeyOfExactlyTheMaxLengthIsKept(): void
+    {
+        $cacheKey = new CacheKey(maxLength: 20);
+        $part = str_repeat('a', 20 - strlen('example.'));
+
+        $this->assertSame('example.' . $part, $cacheKey->build('example', $part));
+        $this->assertSame('example.' . md5('example.' . $part . 'a'), $cacheKey->build('example', $part . 'a'));
+    }
+
+    public function testLongKeysWithDifferentContextDoNotCollide(): void
+    {
+        $cacheKey = new CacheKey(maxLength: 20);
+
+        $this->assertNotSame(
+            $cacheKey->build('example', str_repeat('a', 100)),
+            $cacheKey->build('example', str_repeat('b', 100))
+        );
     }
 
     public function testStaysUnderTheDefaultMemcachedSafeLength(): void

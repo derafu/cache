@@ -60,6 +60,10 @@ final class CacheDirectory
                 $size = $file->getSize();
                 clearstatcache(true, $file->getPathname());
                 $mtime = $file->getMTime();
+                // SplFileInfo throws a RuntimeException when the stat fails,
+                // but returns false for an empty path. A file listed from the
+                // directory always has a path, so this only guards the
+                // contract of getSize() and getMTime().
                 if ($size === false || $mtime === false) {
                     throw new TranslatableRuntimeException([
                         'Could not read metadata for cache file {file}.',
